@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Avisos de Traspaso de Gastos - UEB</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --whatsapp: #16a34a;
+      --whatsapp-dark: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --amber: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 14px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--primary-dark);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 12px;
+    }
+
+    .form-row .field {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    input:disabled {
+      background: #f1f5f9;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .phone-input-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .phone-input-wrap input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-eye {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-eye:hover {
+      background: #f1f5f9;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-save-history {
+      background: #0284c7;
+      color: white;
+      width: 100%;
+      padding: 11px;
+      font-size: 0.95rem;
+    }
+    .btn-save-history:hover { background: #0369a1; }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: white;
+      width: 100%;
+      padding: 12px;
+      font-size: 0.98rem;
+    }
+    .btn-whatsapp:hover { background: var(--whatsapp-dark); }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+    .btn-outline:hover {
+      background: #f0fdfa;
+    }
+
+    .btn-danger-icon {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-danger-icon:hover {
+      background: #fecaca;
+    }
+
+    /* Barra de seguridad de teléfonos */
+    .security-bar {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      color: #312e81;
+    }
+
+    .security-bar.locked {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .security-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .security-form {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.15);
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .security-form.open {
+      display: flex;
+    }
+
+    .security-form input {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      min-width: 150px;
+      flex: 1;
+    }
+
+    /* Caja de perfil UEB + Destinatario */
+    .ueb-profile-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .ueb-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ueb-bar select {
+      flex: 1;
+      min-width: 220px;
+      font-weight: 600;
+    }
+
+    .ueb-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      align-items: center;
+    }
+
+    .status-badge {
+      font-size: 0.78rem;
+      background: #ccfbf1;
+      color: #115e59;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-badge.visible {
+      display: inline-block;
+    }
+
+    .directory-panel {
+      display: none;
+      margin-top: 12px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .directory-panel.open {
+      display: block;
+    }
+
+    .directory-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .directory-item:last-child {
+      border-bottom: none;
+    }
+
+    .directory-item:hover {
+      background: #f8fafc;
+    }
+
+    .directory-info strong {
+      color: var(--primary-dark);
+    }
+
+    .directory-sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    /* Conceptos */
+    .concept-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr 0.9fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    @media (max-width: 650px) {
+      .concept-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .total-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: var(--primary-dark);
+      padding: 12px 15px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-top: 10px;
+    }
+
+    /* WhatsApp Preview */
+    .sticky-panel {
+      position: sticky;
+      top: 20px;
+    }
+
+    .wa-phone-box {
+      background: #e5ddd5;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .wa-bubble {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      color: #111b21;
+      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Historial de Avisos */
+    .history-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .history-toolbar input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      background: #f8fafc;
+      transition: border-color 0.2s;
+    }
+
+    .history-card.confirmed {
+      border-left: 4px solid var(--whatsapp);
+      background: #f0fdf4;
+    }
+
+    .history-card.pending {
+      border-left: 4px solid var(--amber);
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .history-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .history-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .history-concepts {
+      font-size: 0.86rem;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .history-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    @media (max-width: 650px) {
+      .history-right {
+        align-items: flex-start;
+        text-align: left;
+      }
+    }
+
+    .history-amount {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .verify-pill {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .verify-pill.pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .verify-pill.confirmed {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .history-btn {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .history-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .history-btn.del {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff5f5;
+      margin-left: auto;
+    }
+
+    .history-btn.del:hover {
+      background: #fee2e2;
+    }
+
+    .history-message-box {
+      display: none;
+      margin-top: 10px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #111b21;
+    }
+
+    .history-message-box.open {
+      display: block;
+    }
+
+    .empty-history {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .small-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Avisos de Traspaso de Gastos - UEB</h1>
+    <p>Genera avisos de traspaso de gastos para WhatsApp y guárdalos con protección de privacidad para futuras verificaciones.</p>
+  </header>
+
+  <div class="grid">
+    <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+    <div>
+      <!-- 1. DATOS DE LA EMPRESA -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Datos de la Empresa (Encabezado)</span>
+          <span style="font-size:0.75rem; font-weight:normal; color:var(--muted);">Se guarda automáticamente</span>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="empNombre">Nombre de la Empresa *</label>
+            <input type="text" id="empNombre" placeholder="Ej: Empresa Municipal de Comercio..." oninput="saveCompany(); renderPreview()" />
+          </div>
+          <div class="field">
+            <label for="empCodigo">Código / NIT / REEUP (opcional)</label>
+            <input type="text" id="empCodigo" placeholder="Ej: NIT 1234567890" oninput="saveCompany(); renderPreview()" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="empArea">Área emisora / Departamento (opcional)</label>
+          <input type="text" id="empArea" placeholder="Ej: Dirección de Contabilidad y Finanzas" oninput="saveCompany(); renderPreview()" />
+        </div>
+      </div>
+
+      <!-- 2. DATOS DEL AVISO, UEB Y DESTINATARIO -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Datos del Aviso, UEB y Destinatario</span>
+          <button type="button" class="btn btn-outline" id="btnToggleDir" onclick="toggleDirectory()">
+            📋 Ver directorio (<span id="dirCount">0</span>)
+          </button>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="avisoFecha">Fecha del Aviso *</label>
+            <input type="date" id="avisoFecha" oninput="renderPreview()" />
+          </div>
+          <div class="field">
+            <label for="avisoNumero">N.º de Aviso / Referencia (opcional)</label>
+            <input type="text" id="avisoNumero" placeholder="Ej: 045/2026" oninput="renderPreview()" />
+          </div>
+        </div>
+
+        <!-- Barra de Seguridad / Cifrado de Teléfonos -->
+        <div id="securityBar" class="security-bar">
+          <div class="security-row">
+            <span id="securityStatusText">🛡️ Teléfonos cifrados en almacenamiento</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="securityButtons"></div>
+          </div>
+          <div id="securityForm" class="security-form"></div>
+        </div>
+
+        <!-- Bloque UEB + Destinatario Guardable -->
+        <div class="ueb-profile-box">
+          <div class="ueb-bar">
+            <select id="uebSavedSelect" onchange="loadSelectedUEB()">
+              <option value="">-- Seleccionar UEB y Destinatario guardado --</option>
+            </select>
+            <button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:0.82rem;" onclick="resetUEBFields()" title="Limpiar campos para agregar una nueva UEB">
+              🧹 Nuevo
+            </button>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <span id="uebEditingBadge" class="status-badge"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="uebCentroCosto">Centro de Costo de la UEB *</label>
+              <input type="text" id="uebCentroCosto" placeholder="Ej: CC-104" oninput="renderPreview()" />
+            </div>
+            <div class="field">
+              <label for="uebNombre">Nombre de la UEB *</label>
+              <input type="text" id="uebNombre" placeholder="Ej: UEB Mayorista Central" oninput="renderPreview()" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:0;">
+            <div class="field">
+              <label for="economicoNombre">Nombre del Económico (Destinatario) *</label>
+              <input type="text" id="economicoNombre" placeholder="Ej: Lic. Carlos Pérez" oninput="renderPreview()" />
+            </div>
+            <div class="field">
+              <label for="economicoTelefono">WhatsApp del Económico (Protegido)</label>
+              <div class="phone-input-wrap">
+                <input type="password" id="economicoTelefono" autocomplete="off" placeholder="Código país + número" oninput="renderPreview()" />
+                <button type="button" class="btn-eye" id="btnTogglePhoneVis" onclick="togglePhoneVisibility()" title="Mostrar / ocultar número">👁</button>
+              </div>
+              <span class="small-hint">Se cifra al guardarse y se oculta en pantalla.</span>
+            </div>
+          </div>
+
+          <div class="ueb-actions">
+            <button type="button" class="btn btn-primary" id="btnSaveUEB" onclick="saveCurrentUEB(false)" style="padding:7px 12px; font-size:0.84rem;">
+              💾 Guardar UEB y Destinatario
+            </button>
+            <button type="button" class="btn btn-outline" id="btnSaveAsNewUEB" onclick="saveCurrentUEB(true)" style="display:none;">
+              + Guardar como nueva
+            </button>
+            <button type="button" class="btn btn-danger-icon" id="btnDeleteUEB" onclick="deleteSelectedUEB()" style="display:none; padding:6px 10px; font-size:0.82rem;" title="Eliminar esta UEB guardada">
+              🗑 Eliminar
+            </button>
+          </div>
+
+          <!-- Lista / Directorio desplegable -->
+          <div id="directoryPanel" class="directory-panel"></div>
+        </div>
+      </div>
+
+      <!-- 3. DETALLE DEL TRASPASO DE GASTOS -->
+      <div class="card">
+        <div class="card-title">
+          <span>3. Conceptos y Montos del Traspaso de Gastos</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label for="moneda" style="margin:0; font-size:0.8rem;">Moneda:</label>
+            <select id="moneda" style="padding:4px 8px; font-size:0.85rem;" onchange="renderPreview()">
+              <option value="CUP">CUP</option>
+              <option value="MLC">MLC</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="conceptsContainer"></div>
+
+        <button type="button" class="btn btn-outline" onclick="addConceptRow()" style="width:100%; padding:10px; margin-top:4px;">
+          + Agregar otro concepto / categoría de gasto
+        </button>
+
+        <div class="total-box">
+          <span>TOTAL DE GASTOS A TRASPASAR:</span>
+          <span id="totalDisplay">$0.00 CUP</span>
+        </div>
+
+        <div class="field" style="margin-top:14px; margin-bottom:0;">
+          <label for="observaciones">Observaciones / Nota adicional (opcional)</label>
+          <textarea id="observaciones" placeholder="Ej: Contabilizar en el cierre del mes / Comprobante N.º..." oninput="renderPreview()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: VISTA PREVIA WHATSAPP -->
+    <div class="sticky-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Vista Previa para WhatsApp</span>
+          <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="clearNotice()">Limpiar montos</button>
+        </div>
+
+        <div class="wa-phone-box">
+          <div class="wa-bubble" id="waPreview"></div>
+        </div>
+
+        <div class="actions-stack">
+          <button type="button" class="btn btn-whatsapp" onclick="sendToWhatsApp()">
+            📲 Abrir y Enviar por WhatsApp
+          </button>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="autoSaveOnSend" checked />
+            <span>Guardar automáticamente en el historial al enviar</span>
+          </label>
+
+          <button type="button" class="btn btn-save-history" onclick="saveNoticeToHistory(false)">
+            💾 Guardar Aviso en Historial
+          </button>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" onclick="copyMessage()">
+              📋 Copiar Texto
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="addQuickSample()">
+              🔄 Ejemplo rápido
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. HISTORIAL DE AVISOS GUARDADOS -->
+  <div class="card" id="historySection">
+    <div class="card-title">
+      <span>4. Historial de Avisos Guardados (<span id="historyCount">0</span>)</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" onclick="exportHistoryCSV()">
+          📥 Exportar a Excel (CSV)
+        </button>
+      </div>
+    </div>
+
+    <div class="history-toolbar">
+      <input type="text" id="historySearch" placeholder="🔍 Buscar por UEB, Centro de Costo, Económico, N.º aviso o concepto..." oninput="renderHistory()" />
+      <select id="historyFilterStatus" onchange="renderHistory()">
+        <option value="all">Todos los estados</option>
+        <option value="pending">⏳ Solo Pendientes</option>
+        <option value="confirmed">✅ Solo Confirmados</option>
+      </select>
+    </div>
+
+    <div id="historyList" class="history-list"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Mensaje copiado al portapapeles</div>
+
+<script>
+  const CATEGORIAS = [
+    "Combustible",
+    "Vacaciones",
+    "Gastos Diferidos",
+    "Salario / Fuerza de Trabajo",
+    "Seguridad Social / Impuestos",
+    "Energía Eléctrica / Agua",
+    "Mantenimiento y Reparaciones",
+    "Depreciación / Amortización",
+    "Otros Gastos"
+  ];
+
+  let concepts = [];
+  let savedUEBs = [];
+  let savedHistory = [];
+  let selectedUEBId = "";
+  let sessionPin = null; // Solo en memoria RAM cuando el usuario activa PIN
+
+  // =========================================================
+  // MÓDULO CRIPTOGRÁFICO (SHA-256 + Stream Cipher con Salt)
+  // Funciona tanto en https:// como en archivo local (file://)
+  // =========================================================
+  const SHA_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  function rotr(x, n) {
+    return (x >>> n) | (x << (32 - n));
+  }
+
+  function sha256(bytes) {
+    const H = new Uint32Array([
+      0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+    ]);
+
+    const bitLen = bytes.length * 8;
+    const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+    const padded = new Uint8Array(paddedLen);
+    padded.set(bytes);
+    padded[bytes.length] = 0x80;
+    const view = new DataView(padded.buffer);
+    view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+    view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+    const W = new Uint32Array(64);
+    for (let offset = 0; offset < paddedLen; offset += 64) {
+      for (let i = 0; i < 16; i++) {
+        W[i] = view.getUint32(offset + i * 4, false);
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+        const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+      }
+
+      let a = H[0], b = H[1], c = H[2], d = H[3];
+      let e = H[4], f = H[5], g = H[6], h = H[7];
+
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const temp1 = (h + S1 + ch + SHA_K[i] + W[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+
+    const out = new Uint8Array(32);
+    const outView = new DataView(out.buffer);
+    for (let i = 0; i < 8; i++) {
+      outView.setUint32(i * 4, H[i], false);
+    }
+    return out;
+  }
+
+  function strToUtf8(str) {
+    return new TextEncoder().encode(str);
+  }
+
+  function utf8ToStr(bytes) {
+    return new TextDecoder().decode(bytes);
+  }
+
+  function concatBytes(...arrays) {
+    const total = arrays.reduce((sum, a) => sum + a.length, 0);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const a of arrays) {
+      out.set(a, pos);
+      pos += a.length;
+    }
+    return out;
+  }
+
+  function randomBytes(len) {
+    const arr = new Uint8Array(len);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return arr;
+  }
+
+  function bytesToBase64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      out[i] = bin.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function deriveKey(secretStr, saltBytes) {
+    const secBytes = strToUtf8(secretStr);
+    let h = sha256(concatBytes(secBytes, saltBytes));
+    for (let i = 0; i < 300; i++) {
+      h = sha256(concatBytes(h, secBytes, saltBytes));
+    }
+    return h;
+  }
+
+  function getOrCreateDeviceToken() {
+    let tok = "";
+    try {
+      tok = localStorage.getItem("ueb_sec_token") || "";
+      if (!tok) {
+        tok = bytesToBase64(randomBytes(24));
+        localStorage.setItem("ueb_sec_token", tok);
+      }
+    } catch (e) {
+      tok = "fallback_local_session_key";
+    }
+    return "UEB-SYS::" + tok;
+  }
+
+  function isPinEnabled() {
+    try {
+      return !!localStorage.getItem("ueb_pin_check");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isLocked() {
+    return isPinEnabled() && sessionPin === null;
+  }
+
+  function getActiveSecret() {
+    if (isPinEnabled()) {
+      return sessionPin !== null ? "PIN::" + sessionPin : null;
+    }
+    return getOrCreateDeviceToken();
+  }
+
+  function encryptPhoneWithSecret(plainText, secret) {
+    const clean = String(plainText || "").trim();
+    if (!clean) return "";
+    if (!secret) return null;
+
+    const salt = randomBytes(8);
+    const key = deriveKey(secret, salt);
+    const plainBytes = strToUtf8(clean);
+    const cipherBytes = new Uint8Array(plainBytes.length);
+
+    let block = new Uint8Array(0);
+    for (let i = 0; i < plainBytes.length; i++) {
+      if (i % 32 === 0) {
+        const counter = new Uint8Array([(i / 32) & 0xff]);
+        block = sha256(concatBytes(key, counter));
+      }
+      cipherBytes[i] = plainBytes[i] ^ block[i % 32];
+    }
+
+    const mac = sha256(concatBytes(key, cipherBytes)).slice(0, 4);
+    const payload = concatBytes(salt, mac, cipherBytes);
+    return "enc2:" + bytesToBase64(payload);
+  }
+
+  function decryptPhoneWithSecret(stored, secret) {
+    if (!stored) return "";
+    if (!String(stored).startsWith("enc2:")) {
+      return String(stored); // Dato heredado sin cifrar
+    }
+    if (!secret) return null;
+
+    try {
+      const payload = base64ToBytes(stored.slice(5));
+      if (payload.length < 13) return null;
+      const salt = payload.slice(0, 8);
+      const mac = payload.slice(8, 12);
+      const cipherBytes = payload.slice(12);
+
+      const key = deriveKey(secret, salt);
+      const expectedMac = sha256(concatBytes(key, cipherBytes)).slice(0, 4);
+      for (let i = 0; i < 4; i++) {
+        if (mac[i] !== expectedMac[i]) return null;
+      }
+
+      const plainBytes = new Uint8Array(cipherBytes.length);
+      let block = new Uint8Array(0);
+      for (let i = 0; i < cipherBytes.length; i++) {
+        if (i % 32 === 0) {
+          const counter = new Uint8Array([(i / 32) & 0xff]);
+          block = sha256(concatBytes(key, counter));
+        }
+        plainBytes[i] = cipherBytes[i] ^ block[i % 32];
+      }
+      return utf8ToStr(plainBytes);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function encryptPhone(plain) {
+    return encryptPhoneWithSecret(plain, getActiveSecret());
+  }
+
+  function decryptPhone(stored) {
+    return decryptPhoneWithSecret(stored, getActiveSecret());
+  }
+
+  function maskPhoneDisplay(stored) {
+    if (!stored) return "Sin teléfono";
+    if (isLocked()) return "🔒 Bloqueado";
+    const plain = decryptPhone(stored);
+    if (!plain) return "🔒 Protegido";
+    const digits = plain.replace(/\s+/g, "");
+    if (digits.length <= 4) return "••••";
+    return "••••" + digits.slice(-4);
+  }
+
+  // =========================================================
+  // INTERFAZ DE SEGURIDAD Y PIN
+  // =========================================================
+  function renderSecurityUI() {
+    const bar = document.getElementById("securityBar");
+    const statusText = document.getElementById("securityStatusText");
+    const btns = document.getElementById("securityButtons");
+    const phoneInput = document.getElementById("economicoTelefono");
+
+    if (isLocked()) {
+      bar.classList.add("locked");
+      statusText.textContent = "🔒 Teléfonos bloqueados con Clave PIN";
+      btns.innerHTML = `<button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="openPinUnlockForm()">🔓 Desbloquear</button>`;
+      phoneInput.disabled = true;
+      phoneInput.placeholder = "Desbloquea tu PIN arriba para ver/editar";
+      if (!document.getElementById("securityForm").classList.contains("open")) {
+        openPinUnlockForm();
+      }
+    } else if (isPinEnabled()) {
+      bar.classList.remove("locked");
+      statusText.textContent = "🔓 Teléfonos desbloqueados (protegidos con Clave PIN)";
+      btns.innerHTML = `
+        <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="lockSession()">🔒 Bloquear</button>
+        <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="removePinProtection()">Quitar PIN</button>
+      `;
+      phoneInput.disabled = false;
+      phoneInput.placeholder = "Código país + número";
+    } else {
+      bar.classList.remove("locked");
+      statusText.textContent = "🛡️ Teléfonos cifrados automáticamente en el navegador";
+      btns.innerHTML = `<button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="openSetPinForm()">🔐 Proteger con Clave PIN</button>`;
+      phoneInput.disabled = false;
+      phoneInput.placeholder = "Código país + número";
+    }
+  }
+
+  function openPinUnlockForm() {
+    const form = document.getElementById("securityForm");
+    form.innerHTML = `
+      <input type="password" id="pinUnlockInput" placeholder="Ingresa tu Clave PIN" onkeydown="if(event.key==='Enter') submitUnlockPin()" />
+      <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="submitUnlockPin()">Desbloquear</button>
+    `;
+    form.classList.add("open");
+  }
+
+  function submitUnlockPin() {
+    const val = document.getElementById("pinUnlockInput").value;
+    if (!val) {
+      showToast("Escribe tu Clave PIN.");
+      return;
+    }
+    const checkStored = localStorage.getItem("ueb_pin_check");
+    const result = decryptPhoneWithSecret(checkStored, "PIN::" + val);
+    if (result !== "PIN_VALID_OK") {
+      showToast("Clave PIN incorrecta.");
+      return;
+    }
+    sessionPin = val;
+    document.getElementById("securityForm").classList.remove("open");
+    migrateLegacyPhones();
+    renderSecurityUI();
+    refreshUEBUI();
+    if (selectedUEBId) selectUEBById(selectedUEBId, true);
+    renderHistory();
+    showToast("Teléfonos desbloqueados para esta sesión.");
+  }
+
+  function openSetPinForm() {
+    const form = document.getElementById("securityForm");
+    if (form.classList.contains("open")) {
+      form.classList.remove("open");
+      return;
+    }
+    form.innerHTML = `
+      <input type="password" id="newPinInput" placeholder="Nueva Clave PIN (mín. 4 caracteres)" />
+      <input type="password" id="confirmPinInput" placeholder="Confirmar Clave PIN" onkeydown="if(event.key==='Enter') submitSetPin()" />
+      <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="submitSetPin()">Activar PIN</button>
+      <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.82rem;" onclick="document.getElementById('securityForm').classList.remove('open')">Cancelar</button>
+    `;
+    form.classList.add("open");
+  }
+
+  function submitSetPin() {
+    const p1 = document.getElementById("newPinInput").value;
+    const p2 = document.getElementById("confirmPinInput").value;
+    if (p1.length < 4) {
+      showToast("La clave debe tener al menos 4 caracteres.");
+      return;
+    }
+    if (p1 !== p2) {
+      showToast("Las claves no coinciden.");
+      return;
+    }
+
+    const oldSecret = getActiveSecret();
+    const newSecret = "PIN::" + p1;
+
+    reencryptAllData(oldSecret, newSecret);
+    localStorage.setItem("ueb_pin_check", encryptPhoneWithSecret("PIN_VALID_OK", newSecret));
+    sessionPin = p1;
+
+    document.getElementById("securityForm").classList.remove("open");
+    renderSecurityUI();
+    refreshUEBUI();
+    renderHistory();
+    showToast("Clave PIN activada. Tus teléfonos ahora están doblemente protegidos.");
+  }
+
+  function lockSession() {
+    sessionPin = null;
+    document.getElementById("economicoTelefono").value = "";
+    document.getElementById("economicoTelefono").type = "password";
+    renderSecurityUI();
+    refreshUEBUI();
+    renderHistory();
+    showToast("Sesión bloqueada.");
+  }
+
+  function removePinProtection() {
+    if (isLocked()) return;
+    const oldSecret = getActiveSecret();
+    const deviceSecret = getOrCreateDeviceToken();
+    reencryptAllData(oldSecret, deviceSecret);
+    localStorage.removeItem("ueb_pin_check");
+    sessionPin = null;
+    renderSecurityUI();
+    refreshUEBUI();
+    renderHistory();
+    showToast("Clave PIN eliminada. Los teléfonos siguen cifrados automáticamente.");
+  }
+
+  function reencryptAllData(oldSecret, newSecret) {
+    savedUEBs = savedUEBs.map(u => {
+      if (!u.telefono) return u;
+      const plain = decryptPhoneWithSecret(u.telefono, oldSecret);
+      if (plain === null) return u;
+      return { ...u, telefono: encryptPhoneWithSecret(plain, newSecret) };
+    });
+    persistUEBs();
+
+    savedHistory = savedHistory.map(h => {
+      if (!h.economicoTelefono) return h;
+      const plain = decryptPhoneWithSecret(h.economicoTelefono, oldSecret);
+      if (plain === null) return h;
+      return { ...h, economicoTelefono: encryptPhoneWithSecret(plain, newSecret) };
+    });
+    persistHistory();
+  }
+
+  function migrateLegacyPhones() {
+    if (isLocked()) return;
+    let changedUEB = false;
+    savedUEBs = savedUEBs.map(u => {
+      if (u.telefono && !String(u.telefono).startsWith("enc2:")) {
+        changedUEB = true;
+        return { ...u, telefono: encryptPhone(u.telefono) };
+      }
+      return u;
+    });
+    if (changedUEB) persistUEBs();
+
+    let changedHist = false;
+    savedHistory = savedHistory.map(h => {
+      if (h.economicoTelefono && !String(h.economicoTelefono).startsWith("enc2:")) {
+        changedHist = true;
+        return { ...h, economicoTelefono: encryptPhone(h.economicoTelefono) };
+      }
+      return h;
+    });
+    if (changedHist) persistHistory();
+  }
+
+  function togglePhoneVisibility() {
+    if (isLocked()) {
+      showToast("Desbloquea tu Clave PIN primero.");
+      return;
+    }
+    const input = document.getElementById("economicoTelefono");
+    const btn = document.getElementById("btnTogglePhoneVis");
+    if (input.type === "password") {
+      input.type = "text";
+      btn.textContent = "🙈";
+    } else {
+      input.type = "password";
+      btn.textContent = "👁";
+    }
+  }
+
+  // =========================================================
+  // INICIALIZACIÓN
+  // =========================================================
+  window.addEventListener("DOMContentLoaded", () => {
+    setTodayDate();
+    loadCompany();
+    loadUEBsList();
+    loadHistory();
+    migrateLegacyPhones();
+    renderSecurityUI();
+    refreshUEBUI();
+    renderHistory();
+    addConceptRow("Combustible", "", "");
+    renderPreview();
+  });
+
+  function setTodayDate() {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    document.getElementById("avisoFecha").value = `${yyyy}-${mm}-${dd}`;
+  }
+
+  // Manejo de Empresa (LocalStorage)
+  function saveCompany() {
+    try {
+      const data = {
+        nombre: document.getElementById("empNombre").value,
+        codigo: document.getElementById("empCodigo").value,
+        area: document.getElementById("empArea").value
+      };
+      localStorage.setItem("ueb_aviso_empresa", JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function loadCompany() {
+    try {
+      const raw = localStorage.getItem("ueb_aviso_empresa");
+      if (raw) {
+        const data = JSON.parse(raw);
+        document.getElementById("empNombre").value = data.nombre || "";
+        document.getElementById("empCodigo").value = data.codigo || "";
+        document.getElementById("empArea").value = data.area || "";
+      }
+    } catch (e) {}
+  }
+
+  // Manejo de Agenda de UEBs y Destinatarios (LocalStorage)
+  function loadUEBsList() {
+    try {
+      const raw = localStorage.getItem("ueb_aviso_lista");
+      savedUEBs = raw ? JSON.parse(raw) : [];
+      let migrated = false;
+      savedUEBs = savedUEBs.map((u, idx) => {
+        if (!u.id) {
+          migrated = true;
+          return { ...u, id: String(Date.now() + idx) };
+        }
+        return u;
+      });
+      if (migrated) persistUEBs();
+    } catch (e) {
+      savedUEBs = [];
+    }
+  }
+
+  function persistUEBs() {
+    try {
+      localStorage.setItem("ueb_aviso_lista", JSON.stringify(savedUEBs));
+    } catch (e) {}
+  }
+
+  function refreshUEBUI() {
+    const select = document.getElementById("uebSavedSelect");
+    select.innerHTML = '<option value="">-- Seleccionar UEB y Destinatario guardado --</option>';
+
+    savedUEBs.forEach((ueb) => {
+      const opt = document.createElement("option");
+      opt.value = ueb.id;
+      const ccTxt = ueb.centroCosto ? `${ueb.centroCosto} · ` : "";
+      const telTxt = ueb.telefono ? ` (${maskPhoneDisplay(ueb.telefono)})` : "";
+      opt.textContent = `${ccTxt}${ueb.nombre} — ${ueb.economico}${telTxt}`;
+      if (ueb.id === selectedUEBId) opt.selected = true;
+      select.appendChild(opt);
+    });
+
+    document.getElementById("dirCount").textContent = savedUEBs.length;
+
+    const btnSave = document.getElementById("btnSaveUEB");
+    const btnSaveNew = document.getElementById("btnSaveAsNewUEB");
+    const btnDelete = document.getElementById("btnDeleteUEB");
+    const badge = document.getElementById("uebEditingBadge");
+
+    if (selectedUEBId) {
+      const current = savedUEBs.find(u => u.id === selectedUEBId);
+      btnSave.textContent = "💾 Actualizar esta UEB";
+      btnSaveNew.style.display = "inline-flex";
+      btnDelete.style.display = "inline-flex";
+      if (current) {
+        badge.textContent = `Editando UEB guardada: ${current.nombre} (${current.economico})`;
+        badge.classList.add("visible");
+      }
+    } else {
+      btnSave.textContent = "💾 Guardar UEB y Destinatario";
+      btnSaveNew.style.display = "none";
+      btnDelete.style.display = "none";
+      badge.classList.remove("visible");
+      badge.textContent = "";
+    }
+
+    renderDirectoryPanel();
+  }
+
+  function renderDirectoryPanel() {
+    const panel = document.getElementById("directoryPanel");
+    if (savedUEBs.length === 0) {
+      panel.innerHTML = `<div class="directory-item" style="color:var(--muted); justify-content:center;">No tienes UEB guardadas todavía. Llena los datos arriba y pulsa "Guardar UEB y Destinatario".</div>`;
+      return;
+    }
+
+    panel.innerHTML = savedUEBs.map((ueb) => `
+      <div class="directory-item">
+        <div class="directory-info">
+          <div><strong>${escapeHtml(ueb.centroCosto)}</strong> · ${escapeHtml(ueb.nombre)}</div>
+          <div class="directory-sub">
+            👤 ${escapeHtml(ueb.economico)} | 📲 ${escapeHtml(maskPhoneDisplay(ueb.telefono))}
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline" onclick="selectUEBById('${ueb.id}')">Cargar</button>
+          <button type="button" class="btn-danger-icon" style="padding:5px 9px; font-size:0.8rem;" onclick="deleteUEBById('${ueb.id}')" title="Eliminar">🗑</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function toggleDirectory() {
+    document.getElementById("directoryPanel").classList.toggle("open");
+  }
+
+  function saveCurrentUEB(forceNew = false) {
+    const centroCosto = document.getElementById("uebCentroCosto").value.trim();
+    const nombre = document.getElementById("uebNombre").value.trim();
+    const economico = document.getElementById("economicoNombre").value.trim();
+    const telefonoPlain = document.getElementById("economicoTelefono").value.trim();
+
+    if (!centroCosto || !nombre || !economico) {
+      showToast("Completa Centro de Costo, Nombre UEB y Nombre del Económico.");
+      return;
+    }
+
+    if (isLocked() && telefonoPlain) {
+      showToast("Desbloquea tu Clave PIN antes de guardar un teléfono nuevo.");
+      return;
+    }
+
+    if (!forceNew && selectedUEBId) {
+      const idx = savedUEBs.findIndex(u => u.id === selectedUEBId);
+      if (idx >= 0) {
+        const telefonoGuardar = isLocked()
+          ? savedUEBs[idx].telefono
+          : encryptPhone(telefonoPlain);
+
+        savedUEBs[idx] = { id: selectedUEBId, centroCosto, nombre, economico, telefono: telefonoGuardar };
+        persistUEBs();
+        refreshUEBUI();
+        showToast(`Actualizada: ${nombre} (${economico})`);
+        return;
+      }
+    }
+
+    const existing = !forceNew
+      ? savedUEBs.find(u => u.centroCosto.toLowerCase() === centroCosto.toLowerCase())
+      : null;
+
+    if (existing) {
+      existing.nombre = nombre;
+      existing.economico = economico;
+      if (!isLocked()) {
+        existing.telefono = encryptPhone(telefonoPlain);
+      }
+      selectedUEBId = existing.id;
+      showToast(`Actualizada: ${nombre} (${economico})`);
+    } else {
+      const newId = String(Date.now());
+      const telefonoGuardar = isLocked() ? "" : encryptPhone(telefonoPlain);
+      savedUEBs.push({ id: newId, centroCosto, nombre, economico, telefono: telefonoGuardar });
+      selectedUEBId = newId;
+      showToast(`Guardada: ${nombre} — ${economico}`);
+    }
+
+    persistUEBs();
+    refreshUEBUI();
+  }
+
+  function loadSelectedUEB() {
+    const id = document.getElementById("uebSavedSelect").value;
+    if (!id) {
+      selectedUEBId = "";
+      refreshUEBUI();
+      return;
+    }
+    selectUEBById(id);
+  }
+
+  function selectUEBById(id, silent = false) {
+    const ueb = savedUEBs.find(u => u.id === id);
+    if (!ueb) return;
+
+    selectedUEBId = ueb.id;
+    document.getElementById("uebCentroCosto").value = ueb.centroCosto || "";
+    document.getElementById("uebNombre").value = ueb.nombre || "";
+    document.getElementById("economicoNombre").value = ueb.economico || "";
+
+    const phoneInput = document.getElementById("economicoTelefono");
+    phoneInput.type = "password";
+    document.getElementById("btnTogglePhoneVis").textContent = "👁";
+
+    if (isLocked()) {
+      phoneInput.value = "";
+    } else {
+      phoneInput.value = decryptPhone(ueb.telefono) || "";
+    }
+
+    refreshUEBUI();
+    renderPreview();
+    if (!silent) {
+      showToast(`Cargada: ${ueb.nombre} (${ueb.economico})`);
+    }
+  }
+
+  function resetUEBFields() {
+    selectedUEBId = "";
+    document.getElementById("uebSavedSelect").value = "";
+    document.getElementById("uebCentroCosto").value = "";
+    document.getElementById("uebNombre").value = "";
+    document.getElementById("economicoNombre").value = "";
+    const phoneInput = document.getElementById("economicoTelefono");
+    phoneInput.value = "";
+    phoneInput.type = "password";
+    document.getElementById("btnTogglePhoneVis").textContent = "👁";
+    refreshUEBUI();
+    renderPreview();
+  }
+
+  function deleteSelectedUEB() {
+    if (!selectedUEBId) {
+      showToast("Selecciona primero una UEB guardada.");
+      return;
+    }
+    deleteUEBById(selectedUEBId);
+  }
+
+  function deleteUEBById(id) {
+    savedUEBs = savedUEBs.filter(u => u.id !== id);
+    if (selectedUEBId === id) {
+      selectedUEBId = "";
+    }
+    persistUEBs();
+    refreshUEBUI();
+    showToast("UEB eliminada del directorio.");
+  }
+
+  // Manejo de Conceptos
+  function addConceptRow(cat = "Combustible", detalle = "", monto = "") {
+    concepts.push({
+      id: Date.now() + Math.random(),
+      categoria: cat,
+      detalle: detalle,
+      monto: monto
+    });
+    renderConcepts();
+    renderPreview();
+  }
+
+  function removeConceptRow(id) {
+    if (concepts.length <= 1) {
+      showToast("Debe haber al menos un concepto.");
+      return;
+    }
+    concepts = concepts.filter(c => c.id !== id);
+    renderConcepts();
+    renderPreview();
+  }
+
+  function updateConcept(id, field, value) {
+    const item = concepts.find(c => c.id === id);
+    if (item) {
+      item[field] = value;
+      renderPreview();
+    }
+  }
+
+  function renderConcepts() {
+    const container = document.getElementById("conceptsContainer");
+    container.innerHTML = "";
+
+    concepts.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "concept-item";
+
+      const optionsHtml = CATEGORIAS.map(cat =>
+        `<option value="${cat}" ${item.categoria === cat ? "selected" : ""}>${cat}</option>`
+      ).join("");
+
+      div.innerHTML = `
+        <div class="concept-grid">
+          <div class="field" style="margin:0;">
+            <label>Categoría de Gasto ${index + 1}</label>
+            <select onchange="updateConcept(${item.id}, 'categoria', this.value)">
+              ${optionsHtml}
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Detalle (opcional)</label>
+            <input type="text" placeholder="Ej: Consumo mes / Prorrateo..." value="${escapeHtml(item.detalle)}"
+              oninput="updateConcept(${item.id}, 'detalle', this.value)" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Importe *</label>
+            <input type="number" step="0.01" min="0" placeholder="0.00" value="${item.monto}"
+              oninput="updateConcept(${item.id}, 'monto', this.value)" />
+          </div>
+          <button type="button" class="btn-danger-icon" title="Quitar" onclick="removeConceptRow(${item.id})">✕</button>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function escapeHtml(text) {
+    return String(text || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatMoney(num) {
+    const val = Number(num) || 0;
+    return val.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function formatDateDisplay(isoDate) {
+    if (!isoDate) return "[Fecha]";
+    const parts = isoDate.split("-");
+    if (parts.length !== 3) return isoDate;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  function calculateTotal() {
+    return concepts.reduce((acc, c) => acc + (parseFloat(c.monto) || 0), 0);
+  }
+
+  // Construcción del mensaje WhatsApp
+  function buildWhatsAppMessage() {
+    const empNombre = document.getElementById("empNombre").value.trim() || "[Nombre de la Empresa]";
+    const empCodigo = document.getElementById("empCodigo").value.trim();
+    const empArea = document.getElementById("empArea").value.trim();
+
+    const fecha = formatDateDisplay(document.getElementById("avisoFecha").value);
+    const numeroAviso = document.getElementById("avisoNumero").value.trim();
+    const cc = document.getElementById("uebCentroCosto").value.trim() || "[Centro de Costo]";
+    const uebNombre = document.getElementById("uebNombre").value.trim() || "[Nombre UEB]";
+    const economico = document.getElementById("economicoNombre").value.trim() || "[Nombre del Económico]";
+    const moneda = document.getElementById("moneda").value;
+    const obs = document.getElementById("observaciones").value.trim();
+
+    let msg = `*AVISO DE TRASPASO DE GASTOS*\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `🏢 *Empresa:* ${empNombre}\n`;
+    if (empCodigo) msg += `🪪 *Código/NIT:* ${empCodigo}\n`;
+    if (empArea) msg += `📂 *Área:* ${empArea}\n`;
+    msg += `📅 *Fecha:* ${fecha}\n`;
+    if (numeroAviso) msg += `🔢 *Aviso N.º:* ${numeroAviso}\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `🏭 *UEB:* ${uebNombre}\n`;
+    msg += `🏷️ *Centro de Costo:* ${cc}\n`;
+    msg += `👤 *Para (Económico):* ${economico}\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+    msg += `Estimado(a) *${economico}*, se le informa el traspaso de gastos correspondiente a:\n\n`;
+
+    let total = 0;
+    concepts.forEach((c) => {
+      const monto = parseFloat(c.monto) || 0;
+      total += monto;
+      const detalleTxt = c.detalle.trim() ? ` _(${c.detalle.trim()})_` : "";
+      msg += `▪ *${c.categoria}*${detalleTxt}: *$${formatMoney(monto)} ${moneda}*\n`;
+    });
+
+    msg += `\n🧾 *IMPORTE TOTAL:* *$${formatMoney(total)} ${moneda}*\n`;
+
+    if (obs) {
+      msg += `\n📝 *Observaciones:* ${obs}\n`;
+    }
+
+    msg += `\nPor favor, confirmar recepción y registro contable.`;
+
+    document.getElementById("totalDisplay").textContent = `$${formatMoney(total)} ${moneda}`;
+
+    return msg;
+  }
+
+  function renderPreview() {
+    const message = buildWhatsAppMessage();
+    document.getElementById("waPreview").textContent = message;
+  }
+
+  // =============================================
+  // HISTORIAL DE AVISOS GUARDADOS (LocalStorage)
+  // =============================================
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem("ueb_aviso_historial");
+      savedHistory = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      savedHistory = [];
+    }
+  }
+
+  function persistHistory() {
+    try {
+      localStorage.setItem("ueb_aviso_historial", JSON.stringify(savedHistory));
+    } catch (e) {}
+  }
+
+  function saveNoticeToHistory(silentDuplicateCheck = false) {
+    const uebCentroCosto = document.getElementById("uebCentroCosto").value.trim();
+    const uebNombre = document.getElementById("uebNombre").value.trim();
+    const economicoNombre = document.getElementById("economicoNombre").value.trim();
+
+    if (!uebNombre && !uebCentroCosto) {
+      if (!silentDuplicateCheck) {
+        showToast("Completa los datos de la UEB antes de guardar el aviso.");
+      }
+      return false;
+    }
+
+    const message = buildWhatsAppMessage();
+    const total = calculateTotal();
+
+    if (silentDuplicateCheck && savedHistory.length > 0) {
+      if (savedHistory[0].mensaje === message) {
+        return false;
+      }
+    }
+
+    const now = new Date();
+    const savedAt = now.toLocaleString("es-ES", {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
+
+    let telefonoCifrado = "";
+    if (!isLocked()) {
+      telefonoCifrado = encryptPhone(document.getElementById("economicoTelefono").value.trim()) || "";
+    } else if (selectedUEBId) {
+      const ueb = savedUEBs.find(u => u.id === selectedUEBId);
+      if (ueb) telefonoCifrado = ueb.telefono || "";
+    }
+
+    const record = {
+      id: String(Date.now()),
+      savedAt: savedAt,
+      status: "pending",
+      empNombre: document.getElementById("empNombre").value.trim(),
+      empCodigo: document.getElementById("empCodigo").value.trim(),
+      empArea: document.getElementById("empArea").value.trim(),
+      avisoFecha: document.getElementById("avisoFecha").value,
+      avisoNumero: document.getElementById("avisoNumero").value.trim(),
+      uebCentroCosto: uebCentroCosto,
+      uebNombre: uebNombre,
+      economicoNombre: economicoNombre,
+      economicoTelefono: telefonoCifrado,
+      moneda: document.getElementById("moneda").value,
+      observaciones: document.getElementById("observaciones").value.trim(),
+      concepts: concepts.map(c => ({
+        categoria: c.categoria,
+        detalle: c.detalle,
+        monto: c.monto
+      })),
+      total: total,
+      mensaje: message
+    };
+
+    savedHistory.unshift(record);
+    persistHistory();
+    renderHistory();
+
+    if (!silentDuplicateCheck) {
+      showToast("Aviso guardado en el historial para futuras verificaciones.");
+    }
+    return true;
+  }
+
+  function getFilteredHistory() {
+    const query = document.getElementById("historySearch").value.trim().toLowerCase();
+    const statusFilter = document.getElementById("historyFilterStatus").value;
+
+    return savedHistory.filter((h) => {
+      if (statusFilter !== "all" && h.status !== statusFilter) return false;
+      if (!query) return true;
+
+      const conceptsText = (h.concepts || [])
+        .map(c => `${c.categoria} ${c.detalle}`)
+        .join(" ")
+        .toLowerCase();
+
+      const haystack = [
+        h.avisoFecha,
+        formatDateDisplay(h.avisoFecha),
+        h.avisoNumero,
+        h.uebCentroCosto,
+        h.uebNombre,
+        h.economicoNombre,
+        h.observaciones,
+        conceptsText
+      ].join(" ").toLowerCase();
+
+      return haystack.includes(query);
+    });
+  }
+
+  function renderHistory() {
+    document.getElementById("historyCount").textContent = savedHistory.length;
+    const listEl = document.getElementById("historyList");
+    const filtered = getFilteredHistory();
+
+    if (savedHistory.length === 0) {
+      listEl.innerHTML = `<div class="empty-history">Aún no hay avisos guardados. Cuando generes un aviso, pulsa <strong>"💾 Guardar Aviso en Historial"</strong> o envíalo por WhatsApp.</div>`;
+      return;
+    }
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty-history">No se encontraron avisos que coincidan con tu búsqueda.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((h) => {
+      const isConfirmed = h.status === "confirmed";
+      const statusLabel = isConfirmed ? "✅ Confirmado" : "⏳ Pendiente";
+      const statusClass = isConfirmed ? "confirmed" : "pending";
+      const numTxt = h.avisoNumero ? ` · Aviso N.º ${escapeHtml(h.avisoNumero)}` : "";
+      const conceptsSummary = (h.concepts || []).map(c => {
+        const det = c.detalle ? ` (${escapeHtml(c.detalle)})` : "";
+        return `${escapeHtml(c.categoria)}${det}: <strong>$${formatMoney(c.monto)}</strong>`;
+      }).join(" &nbsp;|&nbsp; ");
+
+      return `
+        <div class="history-card ${statusClass}">
+          <div class="history-top">
+            <div>
+              <div class="history-meta">
+                📅 Fecha del aviso: <strong>${formatDateDisplay(h.avisoFecha)}</strong>${numTxt} &nbsp;·&nbsp; Guardado: ${escapeHtml(h.savedAt)}
+              </div>
+              <div class="history-title">
+                ${escapeHtml(h.uebCentroCosto || "Sin CC")} — ${escapeHtml(h.uebNombre || "Sin nombre UEB")}
+                <span style="font-weight:normal; color:var(--muted);"> (${escapeHtml(h.economicoNombre || "Sin destinatario")})</span>
+              </div>
+              <div class="history-concepts">${conceptsSummary}</div>
+              ${h.observaciones ? `<div class="history-meta">📝 ${escapeHtml(h.observaciones)}</div>` : ""}
+            </div>
+
+            <div class="history-right">
+              <div class="history-amount">$${formatMoney(h.total)} ${escapeHtml(h.moneda)}</div>
+              <button type="button" class="verify-pill ${statusClass}" onclick="toggleHistoryStatus('${h.id}')" title="Clic para cambiar estado de verificación">
+                ${statusLabel}
+              </button>
+            </div>
+          </div>
+
+          <div class="history-actions">
+            <button type="button" class="history-btn" onclick="toggleHistoryMessage('${h.id}')">👁 Ver texto</button>
+            <button type="button" class="history-btn" onclick="copyHistoryMessage('${h.id}')">📋 Copiar</button>
+            <button type="button" class="history-btn" onclick="loadNoticeFromHistory('${h.id}')">↩ Cargar al formulario</button>
+            <button type="button" class="history-btn del" onclick="deleteHistoryItem('${h.id}')">🗑 Eliminar</button>
+          </div>
+
+          <div id="histMsg_${h.id}" class="history-message-box">${escapeHtml(h.mensaje)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function toggleHistoryStatus(id) {
+    const item = savedHistory.find(h => h.id === id);
+    if (!item) return;
+    item.status = item.status === "confirmed" ? "pending" : "confirmed";
+    persistHistory();
+    renderHistory();
+    showToast(item.status === "confirmed" ? "Marcado como confirmado." : "Marcado como pendiente.");
+  }
+
+  function toggleHistoryMessage(id) {
+    const el = document.getElementById(`histMsg_${id}`);
+    if (el) el.classList.toggle("open");
+  }
+
+  function copyHistoryMessage(id) {
+    const item = savedHistory.find(h => h.id === id);
+    if (!item) return;
+    copyTextToClipboard(item.mensaje, "Texto del aviso histórico copiado.");
+  }
+
+  function loadNoticeFromHistory(id) {
+    const item = savedHistory.find(h => h.id === id);
+    if (!item) return;
+
+    document.getElementById("avisoFecha").value = item.avisoFecha || "";
+    document.getElementById("avisoNumero").value = item.avisoNumero || "";
+    document.getElementById("uebCentroCosto").value = item.uebCentroCosto || "";
+    document.getElementById("uebNombre").value = item.uebNombre || "";
+    document.getElementById("economicoNombre").value = item.economicoNombre || "";
+    document.getElementById("moneda").value = item.moneda || "CUP";
+    document.getElementById("observaciones").value = item.observaciones || "";
+
+    const phoneInput = document.getElementById("economicoTelefono");
+    phoneInput.type = "password";
+    document.getElementById("btnTogglePhoneVis").textContent = "👁";
+    if (!isLocked()) {
+      phoneInput.value = decryptPhone(item.economicoTelefono) || "";
+    } else {
+      phoneInput.value = "";
+    }
+
+    concepts = (item.concepts || []).map((c, idx) => ({
+      id: Date.now() + idx + Math.random(),
+      categoria: c.categoria || "Combustible",
+      detalle: c.detalle || "",
+      monto: c.monto || ""
+    }));
+    if (concepts.length === 0) {
+      addConceptRow("Combustible", "", "");
+    }
+
+    selectedUEBId = "";
+    document.getElementById("uebSavedSelect").value = "";
+    refreshUEBUI();
+    renderConcepts();
+    renderPreview();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("Aviso cargado en el formulario.");
+  }
+
+  function deleteHistoryItem(id) {
+    savedHistory = savedHistory.filter(h => h.id !== id);
+    persistHistory();
+    renderHistory();
+    showToast("Aviso eliminado del historial.");
+  }
+
+  function exportHistoryCSV() {
+    const rowsToExport = getFilteredHistory();
+    if (rowsToExport.length === 0) {
+      showToast("No hay avisos en el historial para exportar.");
+      return;
+    }
+
+    const headers = [
+      "Fecha Aviso",
+      "No. Aviso",
+      "Centro de Costo",
+      "UEB",
+      "Economico",
+      "Telefono (Protegido)",
+      "Conceptos de Gasto",
+      "Importe Total",
+      "Moneda",
+      "Observaciones",
+      "Estado",
+      "Fecha Registro"
+    ];
+
+    const csvEscape = (val) => {
+      const str = String(val ?? "").replace(/"/g, '""');
+      return `"${str}"`;
+    };
+
+    const lines = [headers.map(csvEscape).join(";")];
+
+    rowsToExport.forEach(h => {
+      const conceptosStr = (h.concepts || []).map(c => {
+        const det = c.detalle ? ` (${c.detalle})` : "";
+        return `${c.categoria}${det}: ${Number(c.monto || 0).toFixed(2)}`;
+      }).join(" | ");
+
+      const row = [
+        formatDateDisplay(h.avisoFecha),
+        h.avisoNumero || "",
+        h.uebCentroCosto || "",
+        h.uebNombre || "",
+        h.economicoNombre || "",
+        maskPhoneDisplay(h.economicoTelefono),
+        conceptosStr,
+        Number(h.total || 0).toFixed(2),
+        h.moneda || "CUP",
+        h.observaciones || "",
+        h.status === "confirmed" ? "Confirmado" : "Pendiente",
+        h.savedAt || ""
+      ];
+      lines.push(row.map(csvEscape).join(";"));
+    });
+
+    const csvContent = "\uFEFF" + lines.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    a.download = `historial_avisos_ueb_${todayIso}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Historial exportado en formato CSV (Excel).");
+  }
+
+  // Copiar y Enviar
+  function copyMessage() {
+    copyTextToClipboard(buildWhatsAppMessage(), "¡Aviso copiado! Ya puedes pegarlo en WhatsApp.");
+  }
+
+  function copyTextToClipboard(text, successMsg) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(successMsg);
+      }).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(successMsg);
+    } catch (e) {
+      showToast("No se pudo copiar automáticamente.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function sendToWhatsApp() {
+    if (isLocked() && selectedUEBId) {
+      showToast("Desbloquea tu Clave PIN arriba para usar el teléfono guardado de esta UEB.");
+      return;
+    }
+
+    if (document.getElementById("autoSaveOnSend").checked) {
+      saveNoticeToHistory(true);
+    }
+    const text = encodeURIComponent(buildWhatsAppMessage());
+    const rawPhone = document.getElementById("economicoTelefono").value.replace(/\D/g, "");
+    let url = "";
+    if (rawPhone) {
+      url = `https://wa.me/${rawPhone}?text=${text}`;
+    } else {
+      url = `https://api.whatsapp.com/send?text=${text}`;
+    }
+    window.open(url, "_blank");
+  }
+
+  function clearNotice() {
+    document.getElementById("avisoNumero").value = "";
+    document.getElementById("observaciones").value = "";
+    setTodayDate();
+    concepts = [];
+    addConceptRow("Combustible", "", "");
+    renderPreview();
+    showToast("Montos y datos del aviso limpiados.");
+  }
+
+  function addQuickSample() {
+    if (!document.getElementById("empNombre").value.trim()) {
+      document.getElementById("empNombre").value = "Empresa Comercializadora Provincial";
+      document.getElementById("empArea").value = "Departamento de Contabilidad y Finanzas";
+      saveCompany();
+    }
+    selectedUEBId = "";
+    document.getElementById("uebSavedSelect").value = "";
+    document.getElementById("avisoNumero").value = "012/2026";
+    document.getElementById("uebCentroCosto").value = "CC-205";
+    document.getElementById("uebNombre").value = "UEB Distribución Norte";
+    document.getElementById("economicoNombre").value = "María González";
+    document.getElementById("economicoTelefono").value = "";
+    concepts = [
+      { id: 1, categoria: "Combustible", detalle: "Consumo del mes", monto: "18500" },
+      { id: 2, categoria: "Vacaciones", detalle: "Acumulación / Provisión", monto: "12340.50" },
+      { id: 3, categoria: "Gastos Diferidos", detalle: "Amortización mensual", monto: "4200" }
+    ];
+    document.getElementById("observaciones").value = "Traspaso de gastos correspondiente al cierre mensual. Confirmar asiento.";
+    refreshUEBUI();
+    renderConcepts();
+    renderPreview();
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2600);
+  }
+</script>
+
+</body>
+</html>
